@@ -644,6 +644,22 @@ body.has-tabbar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .saved-row b{display:block}
 .saved-row a{flex:none;font-weight:700}
 @media print { #tabbar{display:none} body.has-tabbar{padding-bottom:0} }
+/* 12-04 첫 방문 동의 카드: 아래 탭 바로 위에 떠 있는 카드(본문은 그 높이만큼 아래 여백을 더 둔다) */
+#cfloat{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;max-width:440px;margin:0 auto;max-height:min(60vh,420px);overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:12px 14px 14px;box-shadow:0 12px 32px -8px rgba(0,0,0,.28);animation:cf-up .28s ease-out}
+@keyframes cf-up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){#cfloat{animation:none}}
+#cfloat .cf-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#cfloat h2{margin:2px 0 4px!important;font-size:16px!important;line-height:1.35!important;letter-spacing:0!important}
+#cfloat .cf-x{flex:none;width:36px;height:36px;margin:-6px -8px 0 0;border:0;background:transparent;color:var(--sub);font-size:22px;line-height:1;border-radius:999px;cursor:pointer}
+#cfloat .cf-x:hover{background:var(--bg)}
+#cfloat p.small{margin:0;font-size:13px;line-height:1.5;color:var(--sub)}
+#cfloat p.small a{white-space:nowrap}
+#cfloat .age-check{margin:8px 0 4px}
+#cfloat .btn-row{display:flex;gap:8px;margin-top:8px}
+#cfloat .btn-row .btn{flex:1 1 0;min-width:0;margin:0;min-height:44px!important;padding:8px 10px!important;font-size:14.5px!important;line-height:1.25!important}
+#cfloat .age-check label{font-size:15px}#cfloat .age-check p{font-size:12px}
+body.has-tabbar.has-cfloat{padding-bottom:calc(var(--cf-h,220px) + 96px + env(safe-area-inset-bottom))!important}
+@media print { #cfloat{display:none} }
 .chip[aria-pressed="true"]{background:var(--accent-bg);color:var(--on-accent)}
 .tag.ft{font-weight:700} .tag.ft-ok{background:#e3f2e9;color:#1d6b45} .tag.ft-no{background:#fbe9e7;color:#8a2b2b}
 /* 문의 폼(10/27) */
@@ -3405,10 +3421,10 @@ const CONFIG = (() => {
 /* 11-05: 만 14세 체크칸 · 처리방침 링크(모든 판) + 수집을 켠 판(CONFIG.endpoint 있음)의 동의 문구.
    위의 '이 검토본은 수집 중지' 문구는 endpoint가 비어 있는 공개판에만 남는다. 문구는 처리방침 v5 1절 B·2절·5절·7절과 같게. */
 const AGE_TEXT = {
-  en: { age14: 'I am 14 or older', age14Need: 'Please tick "I am 14 or older" first.', privacyLink: 'Privacy policy', inqLink: 'Open the [Contact] form', consentH: 'Help other international students' },
-  ko: { age14: '만 14세 이상입니다', age14Need: '먼저 "만 14세 이상입니다"에 체크해 주세요.', privacyLink: '개인정보 처리방침 보기', inqLink: '[문의하기] 폼 열기', consentH: '다른 유학생을 도와주세요' },
-  zh: { age14: '我已年满14岁', age14Need: '请先勾选"我已年满14岁"。', privacyLink: '隐私政策', inqLink: '打开[咨询]表单', consentH: '帮助其他留学生' },
-  vi: { age14: 'Tôi từ 14 tuổi trở lên', age14Need: 'Hãy đánh dấu "Tôi từ 14 tuổi trở lên" trước.', privacyLink: 'Chính sách quyền riêng tư', inqLink: 'Mở biểu mẫu [Liên hệ]', consentH: 'Giúp các du học sinh khác' }
+  en: { cfLater: 'Later', age14: 'I am 14 or older', age14Need: 'Please tick "I am 14 or older" first.', privacyLink: 'Privacy policy', inqLink: 'Open the [Contact] form', consentH: 'Help other international students' },
+  ko: { cfLater: '나중에', age14: '만 14세 이상입니다', age14Need: '먼저 "만 14세 이상입니다"에 체크해 주세요.', privacyLink: '개인정보 처리방침 보기', inqLink: '[문의하기] 폼 열기', consentH: '다른 유학생을 도와주세요' },
+  zh: { cfLater: '稍后', age14: '我已年满14岁', age14Need: '请先勾选"我已年满14岁"。', privacyLink: '隐私政策', inqLink: '打开[咨询]表单', consentH: '帮助其他留学生' },
+  vi: { cfLater: 'Để sau', age14: 'Tôi từ 14 tuổi trở lên', age14Need: 'Hãy đánh dấu "Tôi từ 14 tuổi trở lên" trước.', privacyLink: 'Chính sách quyền riêng tư', inqLink: 'Mở biểu mẫu [Liên hệ]', consentH: 'Giúp các du học sinh khác' }
 };
 const COLLECT_ON_TEXT = {
   en: {
@@ -3956,6 +3972,7 @@ function render() {
   try {
     renderChrome();
     renderTabbar(scr);
+    renderConsentFloat(scr);
     const view = { start: viewStart, talk: viewTalk, result: viewResult, steps: viewSteps, compare: viewCompare, info: viewInfo, arc: viewArc, survey: viewSurvey, korean: viewKorean, money: viewMoney, safety: viewSafety, situations: viewSituations, me: viewMe, life: viewLife, shop: viewShop, jobdocs: viewJobDocs, leave: viewLeave, alerts: viewAlerts, seasons: viewSeasons, work: viewWork, health: viewHealth, aicheck: viewAiCheck, rates: viewRates, benefits: viewBenefits }[scr]();
     // 발표 모드: 화면 맨 위에 해설 카드만 덧붙인다(데이터·조건·판단은 그대로)
     $main.replaceChildren(...(state.present ? [presentCard(scr)] : []), view, ...[feedbackLine(scr)].filter(Boolean));
@@ -4396,6 +4413,28 @@ function renderTabbar(scr) {
     return el('a', { href, 'aria-current': cur === id ? 'page' : null, 'data-fid': 'tab-' + id,
       onclick: e => { if (location.hash === href) { e.preventDefault(); window.scrollTo(0, 0); } } }, ic.firstChild, el('span', {}, t('tab_' + id))); };
   bar.replaceChildren(el('div', { class: 'tb-in' }, a('pay', '#/start'), a('life', '#/life'), a('me', '#/me')));
+}
+/* 12-04 첫 방문 동의 카드(사용자 지시 '아래 떠 있는 카드'): 수집을 켠 판에서 아직 고르지 않았으면 아래 탭 바로 위에 띄운다.
+   [익명으로 공유]·[괜찮아요]는 같은 모양(한쪽으로 몰지 않음), 고르면 기기에 저장돼 다시 뜨지 않는다.
+   [×](나중에)는 이번 방문에서만 숨긴다(저장 안 함) → 그때는 결과 화면 안의 동의 카드로 다시 묻는다.
+   질문·단계·설문·정보 화면에서는 띄우지 않는다(답하는 흐름·정보 화면의 공유 스위치와 겹치지 않게). 동의 전에는 지금처럼 일별 합계만 보낸다 */
+function consentFloatOn(scr) { return !!CONFIG.endpoint && state.consent === null && !state.cfloatLater && !['talk', 'steps', 'survey', 'info'].includes(scr); }
+function renderConsentFloat(scr) {
+  let box = document.getElementById('cfloat');
+  const on = consentFloatOn(scr);
+  document.body.classList.toggle('has-cfloat', on);
+  if (!on) { if (box) box.remove(); return; }
+  if (!box) { box = el('aside', { id: 'cfloat', class: 'no-print', 'aria-labelledby': 'cf-h' }); document.body.append(box); }
+  const pick = v => () => { setConsent(v); addFlash(v === 'yes' ? 'shareOnNote' : 'shareOffNote'); render(); };
+  box.replaceChildren(
+    el('div', { class: 'cf-top' }, el('h2', { id: 'cf-h' }, '🤝 ' + t('consentH')),
+      el('button', { type: 'button', class: 'cf-x', 'data-fid': 'cf-later', 'aria-label': t('cfLater'), title: t('cfLater'), onclick: () => { state.cfloatLater = true; render(); } }, '×')),
+    el('p', { class: 'small' }, t('consentShort'), privacyLink() ? ' ' : null, privacyLink()),
+    ageCheck('float'),
+    el('div', { class: 'btn-row' },
+      el('button', { type: 'button', class: 'btn btn-outline', 'data-fid': 'cf-yes', disabled: !state.age14, 'aria-describedby': state.age14 ? null : 'age-need-float', onclick: pick('yes') }, t('shareYes')),
+      el('button', { type: 'button', class: 'btn btn-outline', 'data-fid': 'cf-no', onclick: pick('no') }, t('shareNo'))));
+  requestAnimationFrame(() => { if (box.isConnected) document.body.style.setProperty('--cf-h', box.offsetHeight + 'px'); });
 }
 // 체크리스트 한 줄(ARC 이후 할 일과 같은 모양): 누르면 표시/해제, 기억하기가 켜졌을 때만 이 기기에 남는다
 function checkItem(list, id, title, desc, links) {
@@ -4917,7 +4956,7 @@ function viewResult() {
     el('div', { class: 'btn-row cta-sticky' }, leftBtn,
       el('button', { type: 'button', class: 'btn btn-outline', 'data-fid': 'other', onclick: seeOther }, t('otherOptions'))));
   // 멈추는 경로(막힘·조건 부족)는 같은 목적의 대안을 바로 아래에 보여 준다
-  const alt = [CONFIG.endpoint && state.consent === null && r ? shareCard(true) : null, cardCheck(res), r && res.stop && !res.noConds ? el('section', { class: 'card', 'aria-labelledby': 'alt-h' }, el('h3', { id: 'alt-h' }, t('altH')), rerouteBlock(r, state.conds, true)) : null];
+  const alt = [CONFIG.endpoint && state.consent === null && r && state.cfloatLater ? shareCard(true) : null, cardCheck(res), r && res.stop && !res.noConds ? el('section', { class: 'card', 'aria-labelledby': 'alt-h' }, el('h3', { id: 'alt-h' }, t('altH')), rerouteBlock(r, state.conds, true)) : null];
   // 준비물은 [단계 시작] 전에 보도록 대안 다음·물건 찾기 앞에 둔다. 법적 문구(cardFoot)는 Info에만 있다
   const needsSim = r && res.steps.some(x => x.stage.detour && x.stage.detour.when === 'sms' && x.state === 'guided');
   return el('section', {}, el('h2', {}, t('s3Title')), card, needsSim ? partnerCard('result') : null, alt, items.length ? prepBox(items, ready) : null, r ? itemBox(r) : null,
